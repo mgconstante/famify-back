@@ -1,1 +1,2 @@
-insert into lista_de_desejos (usuario_id) value (4)
+
+insert into jogo (appid,nome) value (1000, "fodase")
