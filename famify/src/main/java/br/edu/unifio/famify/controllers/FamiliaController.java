@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+
 @RestController
 @RequestMapping("/familias")
 public class FamiliaController {
@@ -28,7 +29,7 @@ public class FamiliaController {
         this.usuarioRepositorio = usuarioRepositorio;
     }
 
-    @PostMapping
+    @PostMapping("/criar")
     public ResponseEntity<FamiliaDTO> criarFamilia(
             @RequestBody CadastroFamiliaDTO dados) {
 
@@ -53,4 +54,17 @@ public class FamiliaController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(resposta);
     }
+
+        @PostMapping("/{usuarioId}/{familiaId}")
+        public ResponseEntity<String> adcionarMembro(
+                @PathVariable Integer usuarioId,
+                @PathVariable Integer familiaId
+        ) {
+                familiaService.adicionarMembro(usuarioId, familiaId);
+                return ResponseEntity.ok(
+                "Usuario adicionado à familia steam com sucesso!"
+        );
+
+    }
+    
 }
