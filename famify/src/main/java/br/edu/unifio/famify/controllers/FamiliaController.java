@@ -1,0 +1,56 @@
+
+package br.edu.unifio.famify.controllers;
+
+import br.edu.unifio.famify.dto.CadastroFamiliaDTO;
+import br.edu.unifio.famify.dto.FamiliaDTO;
+import br.edu.unifio.famify.entidades.Familia;
+import br.edu.unifio.famify.entidades.Usuario;
+import br.edu.unifio.famify.services.FamiliaService;
+import br.edu.unifio.famify.repositorios.UsuarioRepositorio;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/familias")
+public class FamiliaController {
+
+    private final FamiliaService familiaService;
+    private final UsuarioRepositorio usuarioRepositorio;
+
+    public FamiliaController(
+            FamiliaService familiaService,
+            UsuarioRepositorio usuarioRepositorio) {
+
+        this.familiaService = familiaService;
+        this.usuarioRepositorio = usuarioRepositorio;
+    }
+
+    @PostMapping
+    public ResponseEntity<FamiliaDTO> criarFamilia(
+            @RequestBody CadastroFamiliaDTO dados) {
+
+        Usuario usuario = usuarioRepositorio
+                .findById(dados.usuarioId())
+                .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Usuário não encontrado"
+                ));
+
+        Familia familia = familiaService.criarFamilia(
+                usuario,
+                dados.nomeFamilia()
+        );
+
+        FamiliaDTO resposta = new FamiliaDTO(
+                familia.getId(),
+                familia.getNomeFamilia(),
+                familia.getUsuario().getId()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(resposta);
+    }
+}
