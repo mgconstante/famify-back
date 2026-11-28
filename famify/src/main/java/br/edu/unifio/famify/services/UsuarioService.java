@@ -3,9 +3,11 @@ package br.edu.unifio.famify.services;
 import br.edu.unifio.famify.dto.CadastroUsuarioDTO;
 import br.edu.unifio.famify.dto.UsuarioDTO;
 import br.edu.unifio.famify.entidades.Usuario;
+import br.edu.unifio.famify.enums.Perfil;
 import br.edu.unifio.famify.exceptions.UsuarioJaExisteException;
 import br.edu.unifio.famify.repositorios.UsuarioRepositorio;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,16 +18,19 @@ public class UsuarioService {
     private final UsuarioRepositorio usuarioRepositorio;
     private final BibliotecaService bibliotecaService;
     private final ListaDeDesejosService desejosService;
+    private final PasswordEncoder passwordEncoder;
 
     public UsuarioService(
             UsuarioRepositorio usuarioRepositorio,
             BibliotecaService bibliotecaService,
-            ListaDeDesejosService desejosService
+            ListaDeDesejosService desejosService,
+            PasswordEncoder passwordEncoder
         ) {
 
         this.usuarioRepositorio = usuarioRepositorio;
         this.bibliotecaService = bibliotecaService;
         this.desejosService = desejosService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<UsuarioDTO> listarUsuarios() {
@@ -50,9 +55,10 @@ public class UsuarioService {
 
         Usuario usuario = new Usuario();
         usuario.setNome(dados.nome());
-        usuario.setSenha(dados.senha());
+        usuario.setSenha(passwordEncoder.encode(dados.senha()));
         usuario.setSteamId(dados.steamId());
         usuario.setEmail(dados.email());
+        usuario.setPerfil(Perfil.USER);
 
         Usuario usuarioSalvo = usuarioRepositorio.save(usuario);
 
