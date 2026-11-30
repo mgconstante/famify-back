@@ -9,7 +9,7 @@ public class GerarSenhaTeste {
         BCryptPasswordEncoder encoder =
                 new BCryptPasswordEncoder();
 
-        String senha = "78457845m";
+        String senha = "1234";
 
         System.out.println(encoder.encode(senha));
     }

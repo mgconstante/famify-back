@@ -21,17 +21,22 @@ public class UsuarioDetailsService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String nome) {
+public UserDetails loadUserByUsername(String nome) {
 
-        Usuario usuario = usuarioRepositorio.findByNome(nome)
-                .orElseThrow(() -> new UsernameNotFoundException(
-                        "Usuário não encontrado"
-                ));
+    System.out.println("Buscando usuario: " + nome);
 
-        return User.builder()
-                .username(usuario.getNome())
-                .password(usuario.getSenha())
-                .roles(usuario.getPerfil().name())
-                .build();
-    }
+    Usuario usuario = usuarioRepositorio.findByNome(nome)
+            .orElseThrow(() -> new UsernameNotFoundException(
+                    "Usuário não encontrado"
+            ));
+
+    System.out.println("Usuario encontrado: " + usuario.getNome());
+    System.out.println("Perfil: " + usuario.getPerfil());
+
+    return User.builder()
+            .username(usuario.getNome())
+            .password(usuario.getSenha())
+            .roles(usuario.getPerfil().name())
+            .build();
+}
 }

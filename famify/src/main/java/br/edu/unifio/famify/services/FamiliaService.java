@@ -1,11 +1,18 @@
 package br.edu.unifio.famify.services;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import org.springframework.stereotype.Service;
 
+import br.edu.unifio.famify.entidades.BibliotecaJogo;
 import br.edu.unifio.famify.entidades.Familia;
 import br.edu.unifio.famify.entidades.FamiliaMembros;
 import br.edu.unifio.famify.entidades.Usuario;
 import br.edu.unifio.famify.exceptions.UsuarioComFamiliaException;
+import br.edu.unifio.famify.repositorios.BibliotecaJogoRepositorio;
+import br.edu.unifio.famify.repositorios.BibliotecaRepositorio;
 import br.edu.unifio.famify.repositorios.FamiliaMembrosRepositorio;
 import br.edu.unifio.famify.repositorios.FamiliaRepositorio;
 import br.edu.unifio.famify.repositorios.UsuarioRepositorio;
@@ -16,15 +23,21 @@ public class FamiliaService {
     private final FamiliaMembrosRepositorio familiaMembrosRepositorio;
     private final FamiliaRepositorio familiaRepositorio;
     private final UsuarioRepositorio usuarioRepositorio;
+    private final BibliotecaRepositorio bibliotecaRepositorio;
+    private final BibliotecaJogoRepositorio bibliotecaJogoRepositorio;
     
     public FamiliaService(
         FamiliaRepositorio familiaRepositorio,
         FamiliaMembrosRepositorio familiaMembrosRepositorio,
-        UsuarioRepositorio usuarioRepositorio
+        UsuarioRepositorio usuarioRepositorio,
+        BibliotecaRepositorio bibliotecaRepositorio,
+        BibliotecaJogoRepositorio bibliotecaJogoRepositorio
     ){
         this.familiaRepositorio = familiaRepositorio;
         this.familiaMembrosRepositorio = familiaMembrosRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
+        this.bibliotecaRepositorio = bibliotecaRepositorio;
+        this.bibliotecaJogoRepositorio = bibliotecaJogoRepositorio;
     }
         @Transactional 
         public Familia criarFamilia(Usuario usuarioid, String nomeFamilia){
@@ -63,5 +76,26 @@ public class FamiliaService {
             membro.setFamilia(familia);
             familiaMembrosRepositorio.save(membro);
 
+        }
+
+        @Transactional
+        public Set<Integer> buscarJogosFamilia(Familia familia){
+            Set<Integer> jogos = new HashSet<>();
+            List<FamiliaMembros> membros = familiaMembrosRepositorio.findByFamilia(familia);
+
+            for(FamiliaMembros membro : membros){
+                Usuario usuario = membro.getUsuario();
+                bibliotecaRepositorio.findByUsuario(usuario).ifPresent(biblioteca ->
+                    {List<BibliotecaJogo> jogosBiblioteca = bibliotecaJogoRepositorio.
+                        findByBiblioteca(biblioteca);
+
+                        for(BibliotecaJogo jogo : jogosBiblioteca){
+                            jogos.add(jogo.getJogo().getId());
+                        }
+                    }
+                );
+            }
+
+            return jogos;
         }
 }
