@@ -10,61 +10,70 @@ import br.edu.unifio.famify.repositorios.UsuarioRepositorio;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
 
 @RestController
 @RequestMapping("/familias")
 public class FamiliaController {
 
-    private final FamiliaService familiaService;
-    private final UsuarioRepositorio usuarioRepositorio;
+        private final FamiliaService familiaService;
+        private final UsuarioRepositorio usuarioRepositorio;
 
-    public FamiliaController(
-            FamiliaService familiaService,
-            UsuarioRepositorio usuarioRepositorio) {
+        public FamiliaController(
+                        FamiliaService familiaService,
+                        UsuarioRepositorio usuarioRepositorio) {
 
-        this.familiaService = familiaService;
-        this.usuarioRepositorio = usuarioRepositorio;
-    }
+                this.familiaService = familiaService;
+                this.usuarioRepositorio = usuarioRepositorio;
+        }
 
-    @PostMapping("/criar")
-    public ResponseEntity<FamiliaDTO> criarFamilia(
-            @RequestBody CadastroFamiliaDTO dados) {
+        @PostMapping("/criar")
+        public ResponseEntity<FamiliaDTO> criarFamilia(
+                        @RequestBody CadastroFamiliaDTO dados) {
 
-        Usuario usuario = usuarioRepositorio
-                .findById(dados.usuarioId())
-                .orElseThrow(() -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Usuário não encontrado"
-                ));
+                Usuario usuario = usuarioRepositorio
+                                .findById(dados.usuarioId())
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Usuário não encontrado"));
 
-        Familia familia = familiaService.criarFamilia(
-                usuario,
-                dados.nomeFamilia()
-        );
+                Familia familia = familiaService.criarFamilia(
+                                usuario,
+                                dados.nomeFamilia());
 
-        FamiliaDTO resposta = new FamiliaDTO(
-                familia.getId(),
-                familia.getNomeFamilia(),
-                familia.getUsuario().getId()
-        );
+                FamiliaDTO resposta = new FamiliaDTO(
+                                familia.getId(),
+                                familia.getNomeFamilia(),
+                                familia.getUsuario().getId());
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(resposta);
-    }
+                return ResponseEntity.status(HttpStatus.CREATED)
+                                .body(resposta);
+        }
 
         @PostMapping("/{usuarioId}/{familiaId}")
         public ResponseEntity<String> adcionarMembro(
-                @PathVariable Integer usuarioId,
-                @PathVariable Integer familiaId
-        ) {
+                        @PathVariable Integer usuarioId,
+                        @PathVariable Integer familiaId) {
                 familiaService.adicionarMembro(usuarioId, familiaId);
                 return ResponseEntity.ok(
-                "Usuario adicionado à familia steam com sucesso!"
-        );
+                                "Usuario adicionado à familia steam com sucesso!");
 
-    }
-    
+        }
+
+        @DeleteMapping("/{familiaId}/membros/{usuarioId}")
+        public ResponseEntity<Void> removerMembro(
+                        @PathVariable Integer familiaId,
+                        @PathVariable Integer usuarioId,
+                        Authentication authentication) {
+
+                familiaService.removerMembro(
+                                familiaId,
+                                usuarioId,
+                                authentication.getName());
+
+                return ResponseEntity.noContent().build();
+        }
+
 }

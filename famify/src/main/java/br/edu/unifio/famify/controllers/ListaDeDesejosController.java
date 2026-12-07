@@ -1,6 +1,11 @@
+
 package br.edu.unifio.famify.controllers;
+
 import br.edu.unifio.famify.services.ListaDeDesejosService;
+import br.edu.unifio.famify.services.UsuarioAutenticadoService;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -8,17 +13,23 @@ import org.springframework.web.bind.annotation.*;
 public class ListaDeDesejosController {
 
     private final ListaDeDesejosService listaDeDesejosService;
+    private final UsuarioAutenticadoService usuarioAutenticadoService;
 
     public ListaDeDesejosController(
-            ListaDeDesejosService listaDeDesejosService) {
+            ListaDeDesejosService listaDeDesejosService,
+            UsuarioAutenticadoService usuarioAutenticadoService) {
 
         this.listaDeDesejosService = listaDeDesejosService;
+        this.usuarioAutenticadoService = usuarioAutenticadoService;
     }
 
-    @PostMapping("/{usuarioId}/jogos/{jogoId}")
+    @PostMapping("/jogos/{jogoId}")
     public ResponseEntity<String> adicionarJogo(
-            @PathVariable Integer usuarioId,
-            @PathVariable Integer jogoId) {
+            @PathVariable Integer jogoId,
+            Authentication authentication) {
+
+        Integer usuarioId =
+                usuarioAutenticadoService.buscarId(authentication);
 
         listaDeDesejosService.adicionarJogo(usuarioId, jogoId);
 
@@ -27,13 +38,16 @@ public class ListaDeDesejosController {
         );
     }
 
-    @DeleteMapping("/{usuarioId}/jogos/{jogoId}")
+    @DeleteMapping("/jogos/{jogoId}")
     public ResponseEntity<Void> removerJogo(
-        @PathVariable Integer usuarioId,
-        @PathVariable Integer jogoId
-    ){
-        listaDeDesejosService.removerJogo(usuarioId,jogoId);
+            @PathVariable Integer jogoId,
+            Authentication authentication) {
+
+        Integer usuarioId =
+                usuarioAutenticadoService.buscarId(authentication);
+
+        listaDeDesejosService.removerJogo(usuarioId, jogoId);
+
         return ResponseEntity.noContent().build();
     }
 }
-

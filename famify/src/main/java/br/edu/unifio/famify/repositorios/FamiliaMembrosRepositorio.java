@@ -18,5 +18,10 @@ public interface FamiliaMembrosRepositorio
 
     List<FamiliaMembros> findByFamilia(Familia familia);
 
+    Optional<FamiliaMembros> findByFamiliaAndUsuario(
+        Familia familia,
+        Usuario usuario
+    );
+
     long countByFamilia(Familia familia);
 }

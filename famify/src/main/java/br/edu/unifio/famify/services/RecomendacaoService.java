@@ -60,7 +60,6 @@ public class RecomendacaoService {
             return List.of();
         }
 
-        // Mapeia os jogos desejados pelo usuario
         Map<Integer, String> jogosDesejados = new HashMap<>();
 
         for (ListaDeDesejosJogo desejo : desejos) {
@@ -75,21 +74,20 @@ public class RecomendacaoService {
 
         List<RecomendacaoDTO> recomendacoes = new ArrayList<>();
 
-        // Recomenda usuarios que nao possuem familia
         recomendarUsuarios(
                 usuarioId,
                 jogosDesejados,
                 recomendacoes
         );
 
-        // Recomenda familias
+ 
         recomendarFamilias(
                 usuarioId,
                 jogosDesejados,
                 recomendacoes
         );
 
-        // Ordena todas as recomendacoes
+        
         recomendacoes.sort(
                 Comparator.comparingDouble(
                         RecomendacaoDTO::compatibilidade
@@ -99,7 +97,7 @@ public class RecomendacaoService {
         return recomendacoes;
     }
 
-    // RECOMENDACAO DE USUARIOS
+    
 
     private void recomendarUsuarios(
             Integer usuarioId,
@@ -110,12 +108,12 @@ public class RecomendacaoService {
 
         for (Usuario outroUsuario : usuarios) {
 
-            // Ignora o proprio usuario
+            
             if (outroUsuario.getId().equals(usuarioId)) {
                 continue;
             }
 
-            // Ignora usuarios que ja possuem familia
+            
             if (familiaMembrosRepositorio.existsByUsuario(outroUsuario)) {
                 continue;
             }
@@ -153,7 +151,7 @@ public class RecomendacaoService {
         }
     }
 
-    // RECOMENDACAO DE FAMILIAS
+    
 
     private void recomendarFamilias(
             Integer usuarioId,
@@ -167,12 +165,12 @@ public class RecomendacaoService {
             List<FamiliaMembros> membros =
                     familiaMembrosRepositorio.findByFamilia(familia);
 
-            // Ignora familias vazias ou completas
+            
             if (membros.isEmpty() || membros.size() >= 6) {
                 continue;
             }
 
-            // Verifica se o usuario pertence a essa familia
+            
             boolean propriaFamilia = membros.stream()
                     .anyMatch(membro ->
                             membro.getUsuario()
@@ -183,7 +181,7 @@ public class RecomendacaoService {
                 continue;
             }
 
-            // Unifica as bibliotecas dos integrantes
+        
             Set<Integer> jogosFamilia = new HashSet<>();
 
             for (FamiliaMembros membro : membros) {
@@ -223,8 +221,6 @@ public class RecomendacaoService {
         }
     }
 
-    // BUSCA OS JOGOS DE UM USUARIO
-
     private Set<Integer> buscarJogosUsuario(Usuario usuario) {
 
         Set<Integer> jogos = new HashSet<>();
@@ -251,8 +247,6 @@ public class RecomendacaoService {
         return jogos;
     }
 
-    // BUSCA OS NOMES DOS JOGOS EM COMUM
-
     private List<String> buscarJogosEmComum(
             Map<Integer, String> jogosDesejados,
             Set<Integer> biblioteca) {
@@ -273,8 +267,6 @@ public class RecomendacaoService {
 
         return jogosEncontrados;
     }
-
-    // CALCULA O PERCENTUAL DE COMPATIBILIDADE
 
     private double calcularCompatibilidade(
             Set<Integer> listaDeDesejos,
