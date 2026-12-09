@@ -22,7 +22,7 @@ public class JogoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<JogoDTO>> listarUsuarios() {
+    public ResponseEntity<List<JogoDTO>> listarJogos() {
 
         List<JogoDTO> jogos = jogoService.listarJogos();
 

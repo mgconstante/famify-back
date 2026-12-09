@@ -11,7 +11,6 @@ import br.edu.unifio.famify.security.UsuarioDetails;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -56,11 +55,12 @@ public class FamiliaController {
                                 .body(resposta);
         }
 
-        @PostMapping("/{usuarioId}/{familiaId}")
+        @PostMapping("/{familiaId}/membros/{usuarioId}")
         public ResponseEntity<String> adcionarMembro(
                         @PathVariable Integer usuarioId,
-                        @PathVariable Integer familiaId) {
-                familiaService.adicionarMembro(usuarioId, familiaId);
+                        @PathVariable Integer familiaId,
+                        @AuthenticationPrincipal UsuarioDetails solicitante) {
+                familiaService.adicionarMembro(usuarioId, familiaId,solicitante.getId());
                 return ResponseEntity.ok(
                                 "Usuario adicionado à familia steam com sucesso!");
 
@@ -70,12 +70,12 @@ public class FamiliaController {
         public ResponseEntity<Void> removerMembro(
                         @PathVariable Integer familiaId,
                         @PathVariable Integer usuarioId,
-                        Authentication authentication) {
+                        @AuthenticationPrincipal UsuarioDetails usuario) {
 
                 familiaService.removerMembro(
                                 familiaId,
                                 usuarioId,
-                                authentication.getName());
+                                usuario.getId());
 
                 return ResponseEntity.noContent().build();
         }

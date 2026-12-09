@@ -24,7 +24,8 @@ public class RecomendacaoController {
     }
 
     @GetMapping("/recomendacoes")
-    public ResponseEntity<List<RecomendacaoDTO>> recomendar(@AuthenticationPrincipal UsuarioDetails usuario) {
+    public ResponseEntity<List<RecomendacaoDTO>> recomendar(
+        @AuthenticationPrincipal UsuarioDetails usuario) {
 
         List<RecomendacaoDTO> recomendacoes =
                 recomendacaoService.recomendar(usuario.getId());

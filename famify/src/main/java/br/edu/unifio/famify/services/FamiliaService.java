@@ -13,6 +13,7 @@ import br.edu.unifio.famify.entidades.Familia;
 import br.edu.unifio.famify.entidades.FamiliaMembros;
 import br.edu.unifio.famify.entidades.Usuario;
 import br.edu.unifio.famify.exceptions.UsuarioComFamiliaException;
+import br.edu.unifio.famify.exceptions.UsuarioNaoDonoException;
 import br.edu.unifio.famify.repositorios.BibliotecaJogoRepositorio;
 import br.edu.unifio.famify.repositorios.BibliotecaRepositorio;
 import br.edu.unifio.famify.repositorios.FamiliaMembrosRepositorio;
@@ -42,25 +43,32 @@ public class FamiliaService {
     }
 
     @Transactional
-    public Familia criarFamilia(Usuario usuarioid, String nomeFamilia) {
-        if (familiaMembrosRepositorio.existsByUsuario(usuarioid)) {
+    public Familia criarFamilia(Usuario usuario, String nomeFamilia) {
+        if (familiaMembrosRepositorio.existsByUsuario(usuario)) {
             throw new UsuarioComFamiliaException("Usuário já pertence a uma familia!");
         }
         Familia familia = new Familia();
-        familia.setUsuario(usuarioid);
+        familia.setUsuario(usuario);
         familia.setNomeFamilia(nomeFamilia);
         Familia familiaSalva = familiaRepositorio.save(familia);
 
         FamiliaMembros membro = new FamiliaMembros();
         membro.setFamilia(familia);
-        membro.setUsuario(usuarioid);
+        membro.setUsuario(usuario);
 
         familiaMembrosRepositorio.save(membro);
         return familiaSalva;
     }
 
     @Transactional
-    public void adicionarMembro(Integer usuarioId, Integer familiaId) {
+    public void adicionarMembro(Integer usuarioId, Integer familiaId, Integer solicitanteId) {
+        Familia familia = familiaRepositorio.findById(familiaId)
+                .orElseThrow(() -> new IllegalArgumentException("Familia não encontrada"));
+
+        if (!familia.getUsuario().getId().equals(solicitanteId)) {
+            throw new UsuarioNaoDonoException("Usuario sem permissão");
+        }
+
         Usuario usuario = usuarioRepositorio.findById(usuarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado"));
 
@@ -68,8 +76,11 @@ public class FamiliaService {
             throw new UsuarioComFamiliaException("Usuário já pertence a uma familia!");
         }
 
-        Familia familia = familiaRepositorio.findById(familiaId)
-                .orElseThrow(() -> new IllegalArgumentException("Familia não encontrada"));
+        if (familiaMembrosRepositorio.countByFamilia(familia) >= 6) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "A família já possui 6 integrantes!");
+        }
 
         FamiliaMembros membro = new FamiliaMembros();
         membro.setUsuario(usuario);
@@ -101,20 +112,14 @@ public class FamiliaService {
     public void removerMembro(
             Integer familiaId,
             Integer usuarioId,
-            String nomeSolicitante) {
+            Integer solicitanteId) {
 
         Familia familia = familiaRepositorio.findById(familiaId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Família não encontrada"));
 
-        Usuario solicitante = usuarioRepositorio.findByNome(nomeSolicitante)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuário solicitante não encontrado"));
-
-        if (!familia.getUsuario().getId().equals(solicitante.getId())) {
-
+        if (!familia.getUsuario().getId().equals(solicitanteId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Apenas o dono da família pode remover membros");
