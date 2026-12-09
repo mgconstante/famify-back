@@ -52,8 +52,14 @@ public class UsuarioService {
                 "Já existe um usuário cadastrado com esse Steam ID!"
         );
     }
+    if (usuarioRepositorio.existsByUsuario(dados.usuario())) {
+        throw new UsuarioJaExisteException(
+                "Nome de usuário em uso!"
+        );
+    }
 
         Usuario usuario = new Usuario();
+        usuario.setUsuario(dados.usuario());
         usuario.setNome(dados.nome());
         usuario.setSenha(passwordEncoder.encode(dados.senha()));
         usuario.setSteamId(dados.steamId());

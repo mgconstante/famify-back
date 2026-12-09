@@ -19,6 +19,8 @@ public class Usuario {
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Integer id;
     private String nome;
+    @Column(name = "usuario",unique = true, nullable = false)
+    private String usuario;
     private String senha;
     @Column(name = "steam_id",unique = true, nullable = false)
     private String steamId;

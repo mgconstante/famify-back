@@ -10,5 +10,9 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario,Integer>{
 
     boolean existsBySteamId(String steamId);
 
+    boolean existsByUsuario(String usuario);
+
     Optional<Usuario> findByNome(String nome);
+
+    Optional<Usuario> findByUsuario(String usuario);
 }

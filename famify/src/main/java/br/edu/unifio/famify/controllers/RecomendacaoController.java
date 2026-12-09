@@ -2,9 +2,11 @@
 package br.edu.unifio.famify.controllers;
 
 import br.edu.unifio.famify.dto.RecomendacaoDTO;
+import br.edu.unifio.famify.security.UsuarioDetails;
 import br.edu.unifio.famify.services.RecomendacaoService;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,12 +23,11 @@ public class RecomendacaoController {
         this.recomendacaoService = recomendacaoService;
     }
 
-    @GetMapping("/{usuarioId}/recomendacoes")
-    public ResponseEntity<List<RecomendacaoDTO>> recomendar(
-            @PathVariable Integer usuarioId) {
+    @GetMapping("/recomendacoes")
+    public ResponseEntity<List<RecomendacaoDTO>> recomendar(@AuthenticationPrincipal UsuarioDetails usuario) {
 
         List<RecomendacaoDTO> recomendacoes =
-                recomendacaoService.recomendar(usuarioId);
+                recomendacaoService.recomendar(usuario.getId());
 
         return ResponseEntity.ok(recomendacoes);
     }

@@ -7,10 +7,12 @@ import br.edu.unifio.famify.entidades.Familia;
 import br.edu.unifio.famify.entidades.Usuario;
 import br.edu.unifio.famify.services.FamiliaService;
 import br.edu.unifio.famify.repositorios.UsuarioRepositorio;
+import br.edu.unifio.famify.security.UsuarioDetails;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -31,10 +33,12 @@ public class FamiliaController {
 
         @PostMapping("/criar")
         public ResponseEntity<FamiliaDTO> criarFamilia(
-                        @RequestBody CadastroFamiliaDTO dados) {
+                        @RequestBody CadastroFamiliaDTO dados,
+                        @AuthenticationPrincipal UsuarioDetails usuarioDetails
+                        ) {
 
                 Usuario usuario = usuarioRepositorio
-                                .findById(dados.usuarioId())
+                                .findById(usuarioDetails.getId())
                                 .orElseThrow(() -> new ResponseStatusException(
                                                 HttpStatus.NOT_FOUND,
                                                 "Usuário não encontrado"));
